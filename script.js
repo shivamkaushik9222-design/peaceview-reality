@@ -12,7 +12,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
      http://localhost:8000
      https://peaceviewpvtltd.netlify.app   (or your Netlify URL)
 */
-const GOOGLE_CLIENT_ID = "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "690591289853-9ca7jmruipcq0k0b63jo15n0pj14t3g.apps.googleusercontent.com";
 
 let activePanel = loginPanel;
 
