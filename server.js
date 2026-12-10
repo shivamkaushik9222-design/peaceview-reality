@@ -152,6 +152,7 @@ async function sendResetEmail(email, code) {
       console.log(`[dev] Password reset code for ${email}: ${code}`);
       return true;
     }
+    console.warn("Reset email skipped: GMAIL_USER / GMAIL_APP_PASS not set.");
     return false;
   }
   const from = process.env.GMAIL_FROM || process.env.GMAIL_USER;
@@ -531,7 +532,7 @@ async function handleApi(req, res, pathname) {
     }
     if (!sent) {
       await run("DELETE FROM password_resets WHERE email = ?", [email]);
-      return sendJson(res, 503, { error: "Email service is not configured. Please try again later." });
+      return sendJson(res, 503, { error: "Could not send the reset email right now. Please try again later." });
     }
     return sendJson(res, 200, { ok: true, message: "Reset code sent to your email." });
   }
