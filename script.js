@@ -590,11 +590,6 @@ googleBtn.addEventListener("click", () => {
   startGoogleLogin();
 });
 
-document.querySelectorAll(".social").forEach((btn) => {
-  if (btn === googleBtn) return;
-  btn.addEventListener("click", () => toast(`${btn.querySelector("span").textContent} sign-in is a demo.`));
-});
-
 /* ================= Google setup modal ================= */
 const gsetup = document.getElementById("gsetup");
 const gClientInput = document.getElementById("gClientInput");
