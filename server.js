@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { createClient } = require("@libsql/client");
+const nodemailer = require("nodemailer");
 
 const PORT = Number(process.env.PORT) || 8000;
 const ROOT = __dirname;
@@ -68,6 +69,14 @@ const SCHEMA = `
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (property_id) REFERENCES properties(id)
   );
+  CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `;
 
 /* ---------------- DB helpers ---------------- */
@@ -104,6 +113,66 @@ function verifyPassword(password, salt, hash) {
   } catch (_) {
     return false;
   }
+}
+
+/* ---------------- Password reset email ---------------- */
+const RESET_SECRET = process.env.RESET_SECRET || "peaceview-reset-secret";
+const DEV_MAIL = process.env.PV_DEV_MAIL === "1";
+
+function hashCode(code, email) {
+  return crypto.createHmac("sha256", RESET_SECRET).update(`${email}:${code}`).digest("hex");
+}
+
+function safeEqualHex(a, b) {
+  const ba = Buffer.from(String(a), "hex");
+  const bb = Buffer.from(String(b), "hex");
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+
+let mailer = null;
+let mailerChecked = false;
+function getMailer() {
+  if (mailerChecked) return mailer;
+  mailerChecked = true;
+  const user = process.env.GMAIL_USER;
+  const pass = (process.env.GMAIL_APP_PASS || "").replace(/\s+/g, "");
+  if (!user || !pass) return null;
+  try {
+    mailer = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+  } catch (_) {
+    mailer = null;
+  }
+  return mailer;
+}
+
+async function sendResetEmail(email, code) {
+  const mail = getMailer();
+  if (!mail) {
+    if (DEV_MAIL) {
+      console.log(`[dev] Password reset code for ${email}: ${code}`);
+      return true;
+    }
+    return false;
+  }
+  const from = process.env.GMAIL_FROM || process.env.GMAIL_USER;
+  await mail.sendMail({
+    from: `"Peace View Reality" <${from}>`,
+    to: email,
+    subject: "Your Peace View password reset code",
+    text:
+      `Hello,\n\nYour password reset code is: ${code}\n\n` +
+      `This code expires in 10 minutes. If you did not request it, you can ignore this email.\n\n` +
+      `— Peace View Reality Pvt Ltd`,
+    html:
+      `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:auto;color:#0f172a">` +
+      `<h2 style="color:#059669;margin:0 0 12px">Peace View Reality</h2>` +
+      `<p style="margin:0 0 8px">Your password reset code is:</p>` +
+      `<p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#065f46;margin:8px 0 16px">${code}</p>` +
+      `<p style="margin:0 0 8px">This code expires in <strong>10 minutes</strong>.</p>` +
+      `<p style="margin:0;color:#64748b">If you did not request it, you can safely ignore this email.</p>` +
+      `</div>`,
+  });
+  return true;
 }
 
 function parseCookies(req) {
@@ -432,6 +501,90 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { orders: rows });
   }
 
+  if (pathname === "/api/forgot" && req.method === "POST") {
+    if (!rateLimit(clientIp(req), "forgot", 6, 10 * 60 * 1000)) {
+      return sendJson(res, 429, { error: "Too many requests. Please try again later." });
+    }
+    const body = await readJson(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!emailRe.test(email) || email.length > 254) {
+      return sendJson(res, 400, { error: "Enter a valid email address." });
+    }
+
+    const user = await get("SELECT id FROM users WHERE email = ?", [email]);
+    if (!user) return sendJson(res, 404, { error: "No account found with that email." });
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const expiresAt = Date.now() + 10 * 60 * 1000;
+    await run("DELETE FROM password_resets WHERE email = ?", [email]);
+    await run(
+      "INSERT INTO password_resets (email, code_hash, expires_at) VALUES (?, ?, ?)",
+      [email, hashCode(code, email), expiresAt]
+    );
+
+    let sent = false;
+    try {
+      sent = await sendResetEmail(email, code);
+    } catch (err) {
+      console.error("Reset email failed:", err.message);
+      sent = false;
+    }
+    if (!sent) {
+      await run("DELETE FROM password_resets WHERE email = ?", [email]);
+      return sendJson(res, 503, { error: "Email service is not configured. Please try again later." });
+    }
+    return sendJson(res, 200, { ok: true, message: "Reset code sent to your email." });
+  }
+
+  if (pathname === "/api/reset" && req.method === "POST") {
+    if (!rateLimit(clientIp(req), "reset", 12, 15 * 60 * 1000)) {
+      return sendJson(res, 429, { error: "Too many attempts. Please try again later." });
+    }
+    const body = await readJson(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    const code = String(body.code || "").replace(/\D/g, "");
+    const password = String(body.password || "");
+
+    if (!emailRe.test(email) || email.length > 254) {
+      return sendJson(res, 400, { error: "Enter a valid email address." });
+    }
+    if (!/^\d{6}$/.test(code)) {
+      return sendJson(res, 400, { error: "Enter the 6-digit code from your email." });
+    }
+    if (password.length < 6) {
+      return sendJson(res, 400, { error: "Password must be at least 6 characters." });
+    }
+    if (password.length > 200) {
+      return sendJson(res, 400, { error: "Password is too long." });
+    }
+
+    const user = await get("SELECT * FROM users WHERE email = ?", [email]);
+    const row = user
+      ? await get("SELECT * FROM password_resets WHERE email = ? ORDER BY id DESC LIMIT 1", [email])
+      : null;
+    if (!user || !row) {
+      return sendJson(res, 400, { error: "This reset code is invalid or has expired." });
+    }
+    if (Number(row.expires_at) < Date.now()) {
+      await run("DELETE FROM password_resets WHERE email = ?", [email]);
+      return sendJson(res, 400, { error: "This code has expired. Please request a new one." });
+    }
+    if (Number(row.attempts) >= 5) {
+      await run("DELETE FROM password_resets WHERE email = ?", [email]);
+      return sendJson(res, 429, { error: "Too many wrong attempts. Please request a new code." });
+    }
+    if (!safeEqualHex(hashCode(code, email), row.code_hash)) {
+      await run("UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?", [row.id]);
+      return sendJson(res, 400, { error: "Incorrect code. Please check your email and try again." });
+    }
+
+    const { salt, hash } = hashPassword(password);
+    await run("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?", [hash, salt, user.id]);
+    await run("DELETE FROM password_resets WHERE email = ?", [email]);
+    await run("DELETE FROM sessions WHERE user_id = ?", [user.id]);
+    return sendJson(res, 200, { ok: true, message: "Password updated. You can sign in now." });
+  }
+
   return sendJson(res, 404, { error: "Not found." });
 }
 
@@ -525,6 +678,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === "/reset" || pathname === "/reset.html") {
+    serveStatic(req, res, "/reset.html");
+    return;
+  }
+
   serveStatic(req, res, pathname);
 });
 
@@ -574,6 +732,7 @@ async function main() {
   }
   await db.executeMultiple(SCHEMA);
   await run("DELETE FROM sessions WHERE expires_at < ?", [Date.now()]);
+  await run("DELETE FROM password_resets WHERE expires_at < ?", [Date.now()]);
   await seedDemo();
   await seedProperties();
 

@@ -644,7 +644,17 @@ document.getElementById("gSetupSave").addEventListener("click", () => {
 });
 document.getElementById("forgotLink").addEventListener("click", (e) => {
   e.preventDefault();
-  toast("Password reset link sent (demo).");
+  const email = (emailInput.value || "").trim();
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  const url = "/reset" + (valid ? "?email=" + encodeURIComponent(email) : "");
+  const win = window.open(url, "_blank");
+  if (win) {
+    try {
+      win.opener = null;
+    } catch (_) {}
+  } else {
+    window.location.assign(url);
+  }
 });
 
 document.querySelectorAll(".consent-link, .foot-link").forEach((a) => {

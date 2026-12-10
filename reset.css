@@ -1,0 +1,156 @@
+:root {
+  --accent: #10b981;
+  --accent-2: #059669;
+  --text: #0f172a;
+  --muted: #64748b;
+  --card: rgba(255, 255, 255, 0.82);
+  --border: rgba(16, 185, 129, 0.22);
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 15% 0%, #d1fae5 0%, transparent 55%),
+    radial-gradient(900px 600px at 90% 15%, #ecfdf5 0%, transparent 50%),
+    linear-gradient(160deg, #f0fdf4 0%, #e6fbf2 45%, #dcfce7 100%);
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+}
+
+.page { width: 100%; display: grid; place-items: center; }
+
+.card {
+  width: min(430px, 100%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 34px 32px 28px;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    0 30px 80px -34px rgba(16, 120, 90, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.7) inset;
+  animation: rise 0.6s ease both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #34d399, #059669);
+  box-shadow: 0 10px 22px -10px rgba(16, 185, 129, 0.8);
+}
+.logo svg { width: 20px; height: 20px; }
+
+.brand-name { font-weight: 600; font-size: 0.98rem; letter-spacing: -0.01em; }
+
+.title { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -0.02em; }
+.subtitle { margin: 0 0 22px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+.field { display: block; margin-bottom: 14px; }
+.label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 7px;
+  letter-spacing: 0.02em;
+}
+
+input {
+  width: 100%;
+  height: 50px;
+  border-radius: 13px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0 15px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+input::placeholder { color: #94a3b8; }
+input:focus {
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+  background: #fff;
+}
+
+.btn {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.18s, filter 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.btn:active { transform: translateY(1px) scale(0.995); }
+.btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, #34d399, #059669);
+  box-shadow: 0 16px 30px -16px rgba(5, 150, 105, 0.75);
+}
+.btn.primary:hover { filter: brightness(1.04); }
+
+.btn.ghost {
+  margin-top: 2px;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.btn.ghost:hover { background: rgba(16, 185, 129, 0.16); }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.35), transparent);
+}
+
+.note { min-height: 18px; margin: 6px 0 14px; font-size: 0.84rem; text-align: center; }
+.note.err { color: #dc2626; }
+.note.ok { color: #059669; }
+
+.back { margin: 18px 0 0; text-align: center; font-size: 0.86rem; }
+.back a { color: #047857; text-decoration: none; }
+.back a:hover { text-decoration: underline; }
+
+@media (max-width: 460px) {
+  .card { padding: 28px 22px 24px; }
+  .title { font-size: 1.5rem; }
+}

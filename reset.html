@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Password — Peace View Reality Pvt Ltd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="reset.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-label="Reset password">
+      <header class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+            <path d="m3 7 9 5 9-5" />
+            <path d="M12 12v10" />
+          </svg>
+        </div>
+        <span class="brand-name">Peace View Reality Pvt Ltd</span>
+      </header>
+
+      <h1 class="title">Reset password</h1>
+      <p class="subtitle">Enter your email to get a 6-digit code, then set a new password.</p>
+
+      <form class="form" id="resetForm" novalidate>
+        <label class="field">
+          <span class="label">Email address</span>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+        </label>
+
+        <button type="button" class="btn ghost" id="sendCodeBtn">Send code to my email</button>
+
+        <div class="divider"><span>enter the code</span></div>
+
+        <label class="field">
+          <span class="label">6-digit code</span>
+          <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" />
+        </label>
+        <label class="field">
+          <span class="label">New password</span>
+          <input id="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" />
+        </label>
+        <label class="field">
+          <span class="label">Confirm new password</span>
+          <input id="confirm" type="password" autocomplete="new-password" placeholder="Repeat password" />
+        </label>
+
+        <p class="note" id="note" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="btn primary" id="resetBtn">Set new password</button>
+      </form>
+
+      <p class="back"><a href="/">← Back to sign in</a></p>
+    </section>
+  </main>
+  <script src="reset.js"></script>
+</body>
+</html>
