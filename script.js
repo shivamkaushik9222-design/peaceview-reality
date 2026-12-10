@@ -232,9 +232,17 @@ function resetLoginForm() {
 window.addEventListener("load", () => {
   clearLoginFields();
   resetLoginForm();
+  handleGoogleRedirectReturn();
 });
 window.addEventListener("pageshow", () => {
   resetLoginForm();
+  /* If we're returning from Google, let the handler finish the sign-in instead of logging out */
+  let googleReturn = false;
+  try {
+    googleReturn = sessionStorage.getItem(GOOGLE_REDIRECT_KEY) === "1";
+    if (googleReturn) sessionStorage.removeItem(GOOGLE_REDIRECT_KEY);
+  } catch (_) {}
+  if (googleReturn) return;
   /* Coming back here (Back button) ends the session so Forward needs a fresh login */
   api("/api/logout", null, "POST").catch(() => {});
 });
@@ -479,10 +487,10 @@ signupForm.addEventListener("submit", async (event) => {
   }
 });
 
-/* ================= Google sign-in ================= */
+/* ================= Google sign-in (full-page redirect) ================= */
 const GOOGLE_CLIENT_ID_KEY = "peaceview.googleClientId";
-let googleTokenClient = null;
-let googleTokenClientId = "";
+const GOOGLE_STATE_KEY = "peaceview.googleState";
+const GOOGLE_REDIRECT_KEY = "peaceview.googleRedirect";
 
 function getClientId() {
   const baked = GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith("PASTE_") ? GOOGLE_CLIENT_ID : "";
@@ -494,49 +502,82 @@ function getClientId() {
   }
 }
 
-function getGoogleTokenClient() {
-  const id = getClientId();
-  if (!id) return null;
-  if (!(window.google && google.accounts && google.accounts.oauth2)) return null;
-  if (!googleTokenClient || googleTokenClientId !== id) {
-    googleTokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: id,
-      scope: "openid email profile",
-      callback: handleGoogleToken,
-    });
-    googleTokenClientId = id;
-  }
-  return googleTokenClient;
+function googleRedirectUri() {
+  return window.location.origin + "/";
 }
 
 function startGoogleLogin() {
-  const client = getGoogleTokenClient();
-  if (!client) {
-    toast("Google is still loading. Try again in a moment.");
+  const id = getClientId();
+  if (!id) {
+    openGoogleSetup();
     return;
   }
-  client.requestAccessToken({ prompt: "select_account" });
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try {
+    sessionStorage.setItem(GOOGLE_STATE_KEY, state);
+    sessionStorage.setItem(GOOGLE_REDIRECT_KEY, "1");
+  } catch (_) {}
+  const params = new URLSearchParams({
+    client_id: id,
+    redirect_uri: googleRedirectUri(),
+    response_type: "token",
+    scope: "openid email profile",
+    state: state,
+    prompt: "select_account",
+  });
+  window.location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + params.toString());
 }
 
-async function handleGoogleToken(response) {
-  if (response.error) {
+function readOAuthHash() {
+  const raw = window.location.hash ? window.location.hash.slice(1) : "";
+  const out = {};
+  if (!raw) return out;
+  raw.split("&").forEach((pair) => {
+    if (!pair) return;
+    const idx = pair.indexOf("=");
+    const key = idx === -1 ? pair : pair.slice(0, idx);
+    const value = idx === -1 ? "" : pair.slice(idx + 1);
+    out[decodeURIComponent(key)] = decodeURIComponent(value);
+  });
+  return out;
+}
+
+async function handleGoogleRedirectReturn() {
+  const params = readOAuthHash();
+  if (!params.access_token && !params.error) return false;
+  try {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  } catch (_) {}
+  if (params.error) {
     toast("Google sign-in was cancelled.");
-    return;
+    return true;
+  }
+  let expected = "";
+  try {
+    expected = sessionStorage.getItem(GOOGLE_STATE_KEY) || "";
+  } catch (_) {}
+  if (expected && params.state !== expected) {
+    toast("Google sign-in failed a security check. Please try again.");
+    return true;
   }
   try {
-    const { res, data } = await api("/api/google", { access_token: response.access_token });
+    const { res, data } = await api("/api/google", { access_token: params.access_token });
     if (!res.ok) {
       toast(data.error || "Google sign-in failed. Please try again.");
-      return;
+      return true;
     }
     const user = data.user || {};
-    emailInput.value = user.email || "";
     showNote(formNote, "Signed in with Google as " + (user.email || "your account") + " 🎉", true);
     toast("Welcome, " + (user.name || user.email) + "!");
     setTimeout(() => window.location.assign("/app"), 700);
   } catch (err) {
     toast("Google sign-in failed. Please try again.");
+  } finally {
+    try {
+      sessionStorage.removeItem(GOOGLE_STATE_KEY);
+    } catch (_) {}
   }
+  return true;
 }
 
 /* ================= Secondary actions ================= */
@@ -593,8 +634,6 @@ document.getElementById("gSetupSave").addEventListener("click", () => {
   try {
     localStorage.setItem(GOOGLE_CLIENT_ID_KEY, id);
   } catch (_) {}
-  googleTokenClient = null;
-  googleTokenClientId = "";
   closeGoogleSetup();
   startGoogleLogin();
 });
