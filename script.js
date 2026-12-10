@@ -119,6 +119,14 @@ function syncHeight() {
   views.style.height = activePanel.offsetHeight + "px";
 }
 
+let panelObserver = null;
+function observeActivePanel() {
+  if (!window.ResizeObserver) return;
+  if (!panelObserver) panelObserver = new ResizeObserver(() => syncHeight());
+  panelObserver.disconnect();
+  if (activePanel) panelObserver.observe(activePanel);
+}
+
 function switchTo(target) {
   if (target === activePanel) return;
   const from = activePanel;
@@ -142,6 +150,7 @@ function switchTo(target) {
   setTimeout(() => from.classList.remove("exit-left", "exit-right"), 650);
 
   activePanel = target;
+  observeActivePanel();
   setTimeout(syncHeight, 620);
 
   const firstInput = target.querySelector("input");
@@ -159,6 +168,7 @@ document.getElementById("toLogin").addEventListener("click", (e) => {
 
 setPanelInteractive(signupPanel, false);
 syncHeight();
+observeActivePanel();
 window.addEventListener("resize", syncHeight);
 window.addEventListener("load", syncHeight);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeight);
