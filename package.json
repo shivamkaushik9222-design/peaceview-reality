@@ -1,0 +1,15 @@
+{
+  "name": "peaceview-login",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Peace View Reality Pvt Ltd login page with a Node.js backend",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

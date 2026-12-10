@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peace View Reality Pvt Ltd — Find your perfect place</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css?v=4" />
+</head>
+<body>
+  <header class="nav">
+    <a class="nav-brand" href="/app">
+      <span class="nav-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+          <path d="m3 7 9 5 9-5" />
+          <path d="M12 12v10" />
+        </svg>
+      </span>
+      <span class="nav-name">Peace View Reality <em>Pvt Ltd</em></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#properties">Properties</a>
+      <a href="#features">Why us</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-user">
+      <span class="avatar" id="userAvatar">U</span>
+      <span class="user-name" id="userName">Loading…</span>
+      <button class="logout" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Real estate, made simple</p>
+        <h1>Find a place you'll<br /><span>love to call home</span></h1>
+        <p class="hero-sub">Handpicked homes, plots and commercial spaces — from the team at Peace View Reality Pvt Ltd.</p>
+
+        <form class="search" id="searchForm">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            <input id="searchLocation" type="text" placeholder="City or locality (e.g. Pune)" />
+          </div>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21V9l9-6 9 6v12" />
+              <path d="M9 21v-6h6v6" />
+            </svg>
+            <select id="searchType">
+              <option value="">Any type</option>
+              <option value="Apartment">Apartment</option>
+              <option value="Villa">Villa</option>
+              <option value="Plot">Plot</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+          <button type="submit" class="search-btn">Search</button>
+        </form>
+
+        <div class="stats">
+          <div><strong>1,200+</strong><span>Happy families</span></div>
+          <div><strong>350+</strong><span>Properties sold</span></div>
+          <div><strong>15 yrs</strong><span>Trusted experience</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="properties">
+      <div class="section-head">
+        <h2>Featured properties</h2>
+        <p>Explore our latest listings across the city.</p>
+      </div>
+
+      <div class="grid" id="propertyGrid">
+        <article class="prop" data-id="1" data-location="Baner Pune Maharashtra" data-type="Apartment" role="button" tabindex="0" aria-label="View and buy Green Meadows 3BHK">
+          <div class="prop-media v1">
+            <span class="badge sale">For Sale</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-6h6v6" /><path d="M9 10h.01M15 10h.01" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 78 L</p>
+            <h3>Green Meadows 3BHK</h3>
+            <p class="prop-loc">Baner, Pune</p>
+            <div class="prop-meta"><span>3 Beds</span><span>2 Baths</span><span>1250 sq.ft</span></div>
+          </div>
+        </article>
+
+        <article class="prop" data-id="2" data-location="Lonavala Pune Maharashtra" data-type="Villa" role="button" tabindex="0" aria-label="View and buy Palm Grove Villa">
+          <div class="prop-media v2">
+            <span class="badge sale">For Sale</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 20h20" /><path d="M4 20V11l8-6 8 6v9" /><path d="M9 20v-5h6v5" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 2.4 Cr</p>
+            <h3>Palm Grove Villa</h3>
+            <p class="prop-loc">Lonavala, Pune</p>
+            <div class="prop-meta"><span>4 Beds</span><span>4 Baths</span><span>2800 sq.ft</span></div>
+          </div>
+        </article>
+
+        <article class="prop" data-id="3" data-location="Kharadi Pune Maharashtra" data-type="Apartment" role="button" tabindex="0" aria-label="View and buy Skyline Residency 2BHK">
+          <div class="prop-media v3">
+            <span class="badge rent">For Rent</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="1" /><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 62 L</p>
+            <h3>Skyline Residency 2BHK</h3>
+            <p class="prop-loc">Kharadi, Pune</p>
+            <div class="prop-meta"><span>2 Beds</span><span>2 Baths</span><span>980 sq.ft</span></div>
+          </div>
+        </article>
+
+        <article class="prop" data-id="4" data-location="Nashik Maharashtra" data-type="Plot" role="button" tabindex="0" aria-label="View and buy Riverside Corner Plot">
+          <div class="prop-media v4">
+            <span class="badge sale">For Sale</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 20h18" /><path d="M6 20V8l6-4 6 4v12" /><path d="M10 20v-4h4v4" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 35 L</p>
+            <h3>Riverside Corner Plot</h3>
+            <p class="prop-loc">Nashik, Maharashtra</p>
+            <div class="prop-meta"><span>Corner</span><span>East facing</span><span>2400 sq.ft</span></div>
+          </div>
+        </article>
+
+        <article class="prop" data-id="5" data-location="Hinjewadi Pune Maharashtra" data-type="Commercial" role="button" tabindex="0" aria-label="View and buy Business Square Office">
+          <div class="prop-media v5">
+            <span class="badge sale">For Sale</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="14" rx="1" /><path d="M8 7V3h8v4" /><path d="M7 12h2M15 12h2M7 16h2M15 16h2" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 1.1 Cr</p>
+            <h3>Business Square Office</h3>
+            <p class="prop-loc">Hinjewadi, Pune</p>
+            <div class="prop-meta"><span>2 Cabins</span><span>24 Seats</span><span>1500 sq.ft</span></div>
+          </div>
+        </article>
+
+        <article class="prop" data-id="6" data-location="Powai Mumbai Maharashtra" data-type="Apartment" role="button" tabindex="0" aria-label="View and buy Lake View Penthouse">
+          <div class="prop-media v6">
+            <span class="badge sale">For Sale</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 21h20" /><path d="M5 21V6h14v15" /><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01" /><path d="M10 21v-3h4v3" />
+            </svg>
+          </div>
+          <div class="prop-body">
+            <p class="prop-price">₹ 3.2 Cr</p>
+            <h3>Lake View Penthouse</h3>
+            <p class="prop-loc">Powai, Mumbai</p>
+            <div class="prop-meta"><span>4 Beds</span><span>3 Baths</span><span>2100 sq.ft</span></div>
+          </div>
+        </article>
+      </div>
+
+      <p class="empty" id="emptyMsg" hidden>No properties match your search. Try another city or type.</p>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-head">
+        <h2>Why choose Peace View Reality</h2>
+        <p>We make buying and renting property simple and safe.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <span class="feature-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4Z" /><path d="m9 12 2 2 4-4" /></svg>
+          </span>
+          <h3>Verified listings</h3>
+          <p>Every property is checked for clear titles and legal approvals before it reaches you.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a4 4 0 0 1 4-4h9a4 4 0 0 1 5 4v9Z" /><path d="M8 10h8M8 14h5" /></svg>
+          </span>
+          <h3>Expert guidance</h3>
+          <p>Our local experts help you compare, visit and negotiate the best deal.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16" /><path d="M5 10V5h14v5" /><path d="M4 10v9h16v-9" /><path d="M9 19v-5h6v5" /></svg>
+          </span>
+          <h3>Easy paperwork</h3>
+          <p>From token amount to registration, we handle the documentation end to end.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="foot-brand">
+      <span class="nav-logo small" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" /><path d="m3 7 9 5 9-5" /><path d="M12 12v10" />
+        </svg>
+      </span>
+      <span>Peace View Reality Pvt Ltd</span>
+    </div>
+    <p>Pune, Maharashtra · hello@peaceview.app · +91 90000 00000</p>
+    <p class="foot-copy">© 2026 Peace View Reality Pvt Ltd. All rights reserved.</p>
+  </footer>
+
+  <div class="modal" id="propModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+      <button class="modal-close" id="pmClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+
+      <div class="modal-media v1" id="pmMedia"></div>
+
+      <div class="modal-body">
+        <p class="modal-price" id="pmPrice"></p>
+        <h2 class="modal-title" id="pmTitle"></h2>
+        <p class="modal-loc" id="pmLoc"></p>
+        <div class="modal-meta" id="pmMeta"></div>
+        <p class="modal-desc" id="pmDesc"></p>
+
+        <form class="buy-form" id="buyForm" novalidate>
+          <h3>Request to buy</h3>
+          <p class="buy-hint">Our team will contact you to complete the purchase.</p>
+          <div class="buy-grid">
+            <div class="buy-field">
+              <label for="buyName">Full name</label>
+              <input id="buyName" type="text" autocomplete="name" required />
+            </div>
+            <div class="buy-field">
+              <label for="buyPhone">Phone number</label>
+              <input id="buyPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" required />
+            </div>
+          </div>
+          <div class="buy-field">
+            <label for="buyMsg">Message (optional)</label>
+            <textarea id="buyMsg" rows="2" placeholder="Preferred visit time, budget, questions…"></textarea>
+          </div>
+          <p class="buy-error" id="buyError" role="alert"></p>
+          <button type="submit" class="buy-btn" id="buyBtn">Send buy request</button>
+        </form>
+
+        <div class="buy-success" id="buySuccess" hidden>
+          <span class="buy-success-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          </span>
+          <h3>Request sent!</h3>
+          <p id="buySuccessText"></p>
+          <button type="button" class="buy-btn ghost" id="buyDone">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
