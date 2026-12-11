@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signing in — Peace View Reality Pvt Ltd</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(900px 600px at 15% 0%, #d1fae5 0%, transparent 55%),
+        radial-gradient(900px 600px at 90% 15%, #ecfdf5 0%, transparent 50%),
+        linear-gradient(160deg, #f0fdf4 0%, #e6fbf2 45%, #dcfce7 100%);
+    }
+    .box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+    }
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #34d399, #059669);
+      box-shadow: 0 16px 30px -14px rgba(5, 150, 105, 0.7);
+    }
+    .logo svg { width: 30px; height: 30px; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(16, 185, 129, 0.2);
+      border-top-color: #059669;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 1.15rem; margin: 0; font-weight: 600; }
+    p { margin: 0; color: #64748b; font-size: 0.9rem; max-width: 340px; line-height: 1.5; }
+    a.btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .err { color: #b91c1c; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+        <path d="m3 7 9 5 9-5" />
+        <path d="M12 12v10" />
+      </svg>
+    </div>
+    <div class="spinner" id="spinner" role="status" aria-label="Signing in"></div>
+    <h1 id="title">Signing you in…</h1>
+    <p id="msg">Please wait a moment.</p>
+    <a class="btn" id="back" href="/" hidden>Back to sign in</a>
+  </main>
+
+  <script>
+    (function () {
+      var STATE_KEY = "peaceview.googleState";
+      var REDIRECT_KEY = "peaceview.googleRedirect";
+      var spinner = document.getElementById("spinner");
+      var title = document.getElementById("title");
+      var msg = document.getElementById("msg");
+      var back = document.getElementById("back");
+
+      function fail(text) {
+        spinner.hidden = true;
+        title.textContent = "Sign-in failed";
+        title.classList.add("err");
+        msg.textContent = text;
+        back.hidden = false;
+      }
+
+      function clearKeys() {
+        try {
+          sessionStorage.removeItem(STATE_KEY);
+          sessionStorage.removeItem(REDIRECT_KEY);
+        } catch (_) {}
+      }
+
+      function parseHash() {
+        var raw = location.hash ? location.hash.slice(1) : "";
+        var out = {};
+        if (!raw) return out;
+        raw.split("&").forEach(function (pair) {
+          if (!pair) return;
+          var i = pair.indexOf("=");
+          var k = i === -1 ? pair : pair.slice(0, i);
+          var v = i === -1 ? "" : pair.slice(i + 1);
+          out[decodeURIComponent(k)] = decodeURIComponent(v);
+        });
+        return out;
+      }
+
+      var params = parseHash();
+      try { history.replaceState(null, "", "/google"); } catch (_) {}
+
+      if (!params.access_token && !params.error) {
+        clearKeys();
+        fail("No sign-in is in progress. Please start again from the login page.");
+        return;
+      }
+
+      if (params.error) {
+        clearKeys();
+        fail("Google sign-in was cancelled. Please try again.");
+        return;
+      }
+
+      var expected = "";
+      try { expected = sessionStorage.getItem(STATE_KEY) || ""; } catch (_) {}
+      if (expected && params.state !== expected) {
+        clearKeys();
+        fail("Security check failed. Please try signing in again.");
+        return;
+      }
+
+      fetch("/api/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ access_token: params.access_token }),
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (r) {
+          if (!r.ok) {
+            clearKeys();
+            fail((r.data && r.data.error) || "Google sign-in failed. Please try again.");
+            return;
+          }
+          clearKeys();
+          title.textContent = "Welcome!";
+          msg.textContent = "Taking you to your dashboard…";
+          location.replace("/app");
+        })
+        .catch(function () {
+          clearKeys();
+          fail("Network error. Please try again.");
+        });
+    })();
+  </script>
+</body>
+</html>

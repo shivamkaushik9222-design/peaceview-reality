@@ -725,6 +725,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === "/google" || pathname === "/google.html") {
+    serveStatic(req, res, "/google-callback.html");
+    return;
+  }
+
   serveStatic(req, res, pathname);
 });
 

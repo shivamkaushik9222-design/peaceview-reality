@@ -513,7 +513,7 @@ function getClientId() {
 }
 
 function googleRedirectUri() {
-  return window.location.origin + "/";
+  return window.location.origin + "/google";
 }
 
 function startGoogleLogin() {
