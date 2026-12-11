@@ -138,7 +138,13 @@ function getMailer() {
   const pass = (process.env.GMAIL_APP_PASS || "").replace(/\s+/g, "");
   if (!user || !pass) return null;
   try {
-    mailer = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    mailer = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user, pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 15000,
+    });
   } catch (_) {
     mailer = null;
   }
@@ -146,32 +152,67 @@ function getMailer() {
 }
 
 async function sendResetEmail(email, code) {
+  const subject = "Your Peace View password reset code";
+  const text =
+    `Hello,\n\nYour password reset code is: ${code}\n\n` +
+    `This code expires in 10 minutes. If you did not request it, you can ignore this email.\n\n` +
+    `— Peace View Reality Pvt Ltd`;
+  const html =
+    `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:auto;color:#0f172a">` +
+    `<h2 style="color:#059669;margin:0 0 12px">Peace View Reality</h2>` +
+    `<p style="margin:0 0 8px">Your password reset code is:</p>` +
+    `<p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#065f46;margin:8px 0 16px">${code}</p>` +
+    `<p style="margin:0 0 8px">This code expires in <strong>10 minutes</strong>.</p>` +
+    `<p style="margin:0;color:#64748b">If you did not request it, you can safely ignore this email.</p>` +
+    `</div>`;
+
+  // 1) Brevo HTTP API (recommended on Render, where outbound SMTP is blocked)
+  const brevoKey = process.env.BREVO_API_KEY;
+  if (brevoKey) {
+    const senderEmail = process.env.MAIL_FROM || process.env.GMAIL_FROM || process.env.GMAIL_USER;
+    if (!senderEmail) {
+      console.warn("Brevo configured but MAIL_FROM / GMAIL_USER missing.");
+      return false;
+    }
+    const resp = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": brevoKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: "Peace View Reality", email: senderEmail },
+        to: [{ email }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+      }),
+    });
+    if (!resp.ok) {
+      const info = await resp.text().catch(() => "");
+      throw new Error(`Brevo ${resp.status}: ${info.slice(0, 300)}`);
+    }
+    return true;
+  }
+
+  // 2) Gmail SMTP (works locally; may be blocked on some hosts)
   const mail = getMailer();
   if (!mail) {
     if (DEV_MAIL) {
       console.log(`[dev] Password reset code for ${email}: ${code}`);
       return true;
     }
-    console.warn("Reset email skipped: GMAIL_USER / GMAIL_APP_PASS not set.");
+    console.warn("Reset email skipped: no BREVO_API_KEY and GMAIL_USER / GMAIL_APP_PASS not set.");
     return false;
   }
   const from = process.env.GMAIL_FROM || process.env.GMAIL_USER;
   await mail.sendMail({
     from: `"Peace View Reality" <${from}>`,
     to: email,
-    subject: "Your Peace View password reset code",
-    text:
-      `Hello,\n\nYour password reset code is: ${code}\n\n` +
-      `This code expires in 10 minutes. If you did not request it, you can ignore this email.\n\n` +
-      `— Peace View Reality Pvt Ltd`,
-    html:
-      `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:auto;color:#0f172a">` +
-      `<h2 style="color:#059669;margin:0 0 12px">Peace View Reality</h2>` +
-      `<p style="margin:0 0 8px">Your password reset code is:</p>` +
-      `<p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#065f46;margin:8px 0 16px">${code}</p>` +
-      `<p style="margin:0 0 8px">This code expires in <strong>10 minutes</strong>.</p>` +
-      `<p style="margin:0;color:#64748b">If you did not request it, you can safely ignore this email.</p>` +
-      `</div>`,
+    subject,
+    text,
+    html,
   });
   return true;
 }
