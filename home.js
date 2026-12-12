@@ -23,6 +23,45 @@
   let byId = new Map();
   let loggedIn = false;
 
+  /* ---------- Reveal animations ---------- */
+  let revealObserver = null;
+
+  function setupReveals(scope) {
+    const root = scope || document;
+    if (!("IntersectionObserver" in window)) {
+      root.querySelectorAll(".reveal").forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+      );
+    }
+    root.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.dataset.revealReady) return;
+      el.dataset.revealReady = "1";
+      if (!el.style.getPropertyValue("--rd")) {
+        const siblings = el.parentElement
+          ? Array.prototype.filter.call(el.parentElement.children, function (c) {
+              return c.classList && c.classList.contains("reveal");
+            })
+          : [];
+        const index = siblings.indexOf(el);
+        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 65 + "ms");
+      }
+      revealObserver.observe(el);
+    });
+  }
+
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -94,7 +133,7 @@
         const theme = themeOf(p);
         const badge = p.badge === "rent" ? "rent" : "sale";
         return (
-          '<article class="prop" role="button" tabindex="0" data-id="' + Number(p.id) + '" aria-label="View ' + esc(p.title) + '">' +
+          '<article class="prop reveal" role="button" tabindex="0" data-id="' + Number(p.id) + '" aria-label="View ' + esc(p.title) + '">' +
             '<div class="prop-media ' + theme + '">' +
               '<span class="badge ' + badge + '">' + badgeLabel(p.badge) + "</span>" +
               iconFor(p.type) +
@@ -109,6 +148,7 @@
         );
       })
       .join("");
+    setupReveals(grid);
   }
 
   /* ---------- Property modal ---------- */
@@ -180,6 +220,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  setupReveals(document);
   loadMe();
   loadProperties();
 })();

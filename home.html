@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add("js");</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Peace View Reality Pvt Ltd — Find your perfect place</title>
@@ -8,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="home.css?v=1" />
+  <link rel="stylesheet" href="home.css?v=2" />
 </head>
 <body>
   <header class="nav" id="nav">
@@ -41,23 +42,23 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">Real estate, made simple</p>
-          <h1>Find a place you'll <span>love to call home</span></h1>
-          <p class="hero-sub">
+          <p class="eyebrow reveal">Real estate, made simple</p>
+          <h1 class="reveal">Find a place you'll <span>love to call home</span></h1>
+          <p class="hero-sub reveal">
             Handpicked homes, plots and commercial spaces across Pune, Mumbai and Nashik — guided by the team at Peace View Reality Pvt Ltd.
           </p>
-          <div class="hero-actions">
+          <div class="hero-actions reveal">
             <a class="btn btn-primary btn-lg" href="#properties">Browse properties</a>
             <a class="btn btn-ghost btn-lg" href="/login">Log in / Sign up</a>
           </div>
-          <div class="stats">
+          <div class="stats reveal">
             <div><strong>1,200+</strong><span>Happy families</span></div>
             <div><strong>350+</strong><span>Properties sold</span></div>
             <div><strong>15 yrs</strong><span>Trusted experience</span></div>
           </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual reveal" aria-hidden="true" style="--rd: 140ms">
           <div class="hero-photo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 21V9l9-6 9 6v12" />
@@ -79,13 +80,13 @@
 
     <section class="section props" id="properties">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2>Featured properties</h2>
           <p>A few of our latest listings. Log in to view full details and send a buy request.</p>
         </div>
         <div class="grid" id="propertyGrid"></div>
         <p class="empty" id="emptyMsg" hidden>Loading properties…</p>
-        <div class="grid-cta">
+        <div class="grid-cta reveal">
           <a class="btn btn-ghost" href="/login">View all properties</a>
         </div>
       </div>
@@ -93,26 +94,26 @@
 
     <section class="section features" id="why">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2>Why choose Peace View Reality</h2>
           <p>We make buying and renting property simple, transparent and safe.</p>
         </div>
         <div class="feature-grid">
-          <div class="feature">
+          <div class="feature reveal">
             <span class="feature-ico">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4Z" /><path d="m9 12 2 2 4-4" /></svg>
             </span>
             <h3>Verified listings</h3>
             <p>Every property is checked for clear titles and legal approvals before it reaches you.</p>
           </div>
-          <div class="feature">
+          <div class="feature reveal">
             <span class="feature-ico">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V6a4 4 0 0 1 4-4h9a4 4 0 0 1 5 4v9Z" /><path d="M8 10h8M8 14h5" /></svg>
             </span>
             <h3>Expert guidance</h3>
             <p>Our local experts help you compare, visit and negotiate the best deal.</p>
           </div>
-          <div class="feature">
+          <div class="feature reveal">
             <span class="feature-ico">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16" /><path d="M5 10V5h14v5" /><path d="M4 10v9h16v-9" /><path d="M9 19v-5h6v5" /></svg>
             </span>
@@ -125,7 +126,7 @@
 
     <section class="section about" id="about">
       <div class="container about-inner">
-        <div>
+        <div class="reveal">
           <p class="eyebrow">About us</p>
           <h2>Local experts you can trust</h2>
           <p>
@@ -149,7 +150,7 @@
             </li>
           </ul>
         </div>
-        <div class="quote-card">
+        <div class="quote-card reveal">
           <p>“We don't just sell property — we help you find the right place to build your future.”</p>
           <p class="who">— Team Peace View Reality</p>
         </div>
@@ -158,7 +159,7 @@
 
     <section class="cta">
       <div class="container">
-        <div class="cta-card">
+        <div class="cta-card reveal">
           <div>
             <h2>Ready to find your next home?</h2>
             <p>Create a free account to view full details and send a buy request.</p>
@@ -171,7 +172,7 @@
 
   <footer class="foot" id="contact">
     <div class="container">
-      <div class="foot-grid">
+      <div class="foot-grid reveal">
         <div>
           <div class="foot-brand">
             <span class="brand-logo" aria-hidden="true">
@@ -199,7 +200,7 @@
           <p>Pune, Maharashtra, India</p>
         </div>
       </div>
-      <div class="foot-bottom">
+      <div class="foot-bottom reveal">
         <span>© 2026 Peace View Reality Pvt Ltd. All rights reserved.</span>
         <span>Real estate, made simple.</span>
       </div>
@@ -227,6 +228,6 @@
     </div>
   </div>
 
-  <script src="home.js?v=1"></script>
+  <script src="home.js?v=2"></script>
 </body>
 </html>
