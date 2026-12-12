@@ -653,7 +653,7 @@ function isBlocked(relPath) {
 }
 
 function serveStatic(req, res, pathname) {
-  const relPath = pathname === "/" ? "/index.html" : pathname;
+  const relPath = pathname === "/" ? "/home.html" : pathname;
   if (isBlocked(relPath)) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
@@ -710,9 +710,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === "/login" || pathname === "/login.html") {
+    serveStatic(req, res, "/index.html");
+    return;
+  }
+
   if (pathname === "/app" || pathname === "/app.html") {
     if (!(await currentUser(req))) {
-      res.writeHead(302, { Location: "/" });
+      res.writeHead(302, { Location: "/login" });
       res.end();
       return;
     }

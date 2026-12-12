@@ -82,7 +82,7 @@ form.addEventListener("submit", async (e) => {
       return;
     }
     setNote("Password updated! Redirecting to sign in…", "ok");
-    setTimeout(() => location.assign("/"), 1400);
+    setTimeout(() => location.assign("/login"), 1400);
   } catch (_) {
     setNote("Network error. Please try again.", "err");
     resetBtn.disabled = false;

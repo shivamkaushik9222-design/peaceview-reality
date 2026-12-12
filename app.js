@@ -44,7 +44,7 @@ async function api(pathname, method = "GET", body) {
   try {
     const res = await api("/api/me");
     if (!res.ok) {
-      window.location.replace("/");
+      window.location.replace("/login");
       return;
     }
     const data = await res.json();
@@ -54,13 +54,13 @@ async function api(pathname, method = "GET", body) {
     userAvatarEl.textContent = (name.trim()[0] || "U").toUpperCase();
     if (currentUser.name && !buyNameInput.value) buyNameInput.value = currentUser.name;
   } catch (_) {
-    window.location.replace("/");
+    window.location.replace("/login");
   }
 })();
 
 /* If the dashboard is restored from the browser cache (Back/Forward), send to login */
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) window.location.replace("/");
+  if (event.persisted) window.location.replace("/login");
 });
 
 logoutBtn.addEventListener("click", async () => {
@@ -68,7 +68,7 @@ logoutBtn.addEventListener("click", async () => {
   try {
     await api("/api/logout", "POST");
   } catch (_) {}
-  window.location.replace("/");
+  window.location.replace("/login");
 });
 
 /* Property search filter */
