@@ -23,29 +23,79 @@
   let byId = new Map();
   let loggedIn = false;
 
-  /* ---------- Reveal animations ---------- */
-  let revealObserver = null;
+  /* ---------- Reveal animations (direction aware, reversible) ---------- */
+  const revealEls = [];
+  let lastY = window.scrollY;
+  let scrollDir = "down";
+  let revealTicking = false;
+
+  function applyRevealStates() {
+    const vh = window.innerHeight;
+    const toShow = [];
+    const toHide = [];
+    const toReverse = [];
+    const toRestore = [];
+
+    for (let i = 0; i < revealEls.length; i++) {
+      const el = revealEls[i];
+      if (!el.isConnected) continue;
+      const rect = el.getBoundingClientRect();
+      const visible = el.classList.contains("is-visible");
+      const reversing = el.classList.contains("is-reversing");
+
+      if (!visible) {
+        if (rect.top < vh - 40 && rect.bottom > 40) toShow.push(el);
+        continue;
+      }
+      if (rect.bottom < -60 || rect.top > vh + 60) {
+        toHide.push(el);
+      } else if (scrollDir === "up" && !reversing && rect.bottom > vh - 8 && rect.top < vh && rect.top + window.scrollY > vh) {
+        toReverse.push(el);
+      } else if (scrollDir === "down" && reversing && rect.bottom > 40 && rect.top < vh - 40) {
+        toRestore.push(el);
+      }
+    }
+
+    for (let i = 0; i < toHide.length; i++) {
+      toHide[i].classList.remove("is-visible");
+      toHide[i].classList.remove("is-reversing");
+      toHide[i].dataset.dir = scrollDir;
+    }
+    for (let i = 0; i < toRestore.length; i++) {
+      toRestore[i].classList.remove("is-reversing");
+    }
+    for (let i = 0; i < toShow.length; i++) {
+      toShow[i].dataset.dir = scrollDir;
+      void toShow[i].offsetWidth;
+    }
+    for (let i = 0; i < toShow.length; i++) {
+      toShow[i].classList.add("is-visible");
+    }
+    for (let i = 0; i < toReverse.length; i++) {
+      toReverse[i].classList.add("is-reversing");
+    }
+  }
+
+  function handleRevealScroll() {
+    const y = window.scrollY;
+    if (y > lastY + 2) scrollDir = "down";
+    else if (y < lastY - 2) scrollDir = "up";
+    lastY = y;
+    if (revealTicking) return;
+    revealTicking = true;
+    requestAnimationFrame(function () {
+      revealTicking = false;
+      applyRevealStates();
+    });
+  }
+
+  window.addEventListener("scroll", handleRevealScroll, { passive: true });
+  window.addEventListener("resize", function () {
+    requestAnimationFrame(applyRevealStates);
+  });
 
   function setupReveals(scope) {
     const root = scope || document;
-    if (!("IntersectionObserver" in window)) {
-      root.querySelectorAll(".reveal").forEach(function (el) {
-        el.classList.add("is-visible");
-      });
-      return;
-    }
-    if (!revealObserver) {
-      revealObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-      );
-    }
     root.querySelectorAll(".reveal").forEach(function (el) {
       if (el.dataset.revealReady) return;
       el.dataset.revealReady = "1";
@@ -56,10 +106,11 @@
             })
           : [];
         const index = siblings.indexOf(el);
-        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 65 + "ms");
+        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 82 + "ms");
       }
-      revealObserver.observe(el);
+      revealEls.push(el);
     });
+    applyRevealStates();
   }
 
   function esc(value) {

@@ -164,7 +164,7 @@ a {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(56px, 8vw, 96px) 24px 64px;
+  padding: clamp(40px, 5.5vw, 68px) 24px 38px;
 }
 
 .hero::before,
@@ -215,7 +215,7 @@ a {
 }
 
 .hero h1 {
-  margin: 18px 0 14px;
+  margin: 14px 0 10px;
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -241,7 +241,7 @@ a {
   display: flex;
   gap: 10px;
   max-width: 780px;
-  margin: 30px auto 0;
+  margin: 24px auto 0;
   padding: 10px;
   border-radius: 18px;
   border: 1px solid var(--border);
@@ -313,7 +313,7 @@ a {
   justify-content: center;
   flex-wrap: wrap;
   gap: 44px;
-  margin-top: 34px;
+  margin-top: 26px;
 }
 
 .stats div {
@@ -336,7 +336,7 @@ a {
 .features {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 56px 24px;
+  padding: 34px 24px 56px;
 }
 
 .features {
@@ -371,7 +371,7 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 22px;
-  margin-top: 26px;
+  margin-top: 18px;
 }
 
 .prop {
@@ -831,26 +831,82 @@ body.modal-open {
   overflow: hidden;
 }
 
-/* ---------------- Page entrance ---------------- */
-@keyframes page-rise {
-  from { opacity: 0; transform: translateY(18px); }
+/* ---------------- Reveal on load / scroll ---------------- */
+html.js .reveal {
+  opacity: 0;
+  translate: 0 28px;
+  will-change: opacity, translate;
+}
+html.js .reveal[data-dir="up"] {
+  translate: 0 -28px;
+}
+html.js .reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.95s cubic-bezier(0.22, 0.72, 0.2, 1), translate 0.95s cubic-bezier(0.22, 0.72, 0.2, 1);
+  transition-delay: var(--rd, 0ms);
+}
+html.js .reveal.is-reversing {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.72, 0.2, 1), translate 0.7s cubic-bezier(0.22, 0.72, 0.2, 1);
+  transition-delay: 0ms;
+}
+
+html.js .nav {
+  animation: navDrop 0.75s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+@keyframes navDrop {
+  from { opacity: 0; transform: translateY(-16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.nav {
-  animation: page-rise 0.7s var(--ease) both;
+@media (max-height: 840px) {
+  .hero {
+    padding-top: 32px;
+    padding-bottom: 28px;
+  }
+  .hero h1 {
+    margin: 12px 0 8px;
+  }
+  .search {
+    margin-top: 18px;
+  }
+  .stats {
+    margin-top: 22px;
+  }
+  .section {
+    padding-top: 26px;
+  }
 }
-.hero-inner {
-  animation: page-rise 0.9s var(--ease) 0.1s both;
-}
-.section {
-  animation: page-rise 0.9s var(--ease) 0.2s both;
-}
-.features {
-  animation: page-rise 0.9s var(--ease) 0.3s both;
-}
-.foot {
-  animation: page-rise 0.9s var(--ease) 0.4s both;
+
+@media (max-height: 720px) {
+  .hero {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .hero h1 {
+    margin: 8px 0 6px;
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+  }
+  .hero-sub {
+    font-size: 0.98rem;
+  }
+  .search {
+    margin-top: 14px;
+  }
+  .stats {
+    margin-top: 16px;
+  }
+  .section {
+    padding-top: 20px;
+  }
+  .grid {
+    margin-top: 14px;
+  }
+  .section-head h2 {
+    font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  }
 }
 
 /* ---------------- Responsive ---------------- */
@@ -900,6 +956,11 @@ body.modal-open {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;
   }
+  html.js .reveal,
+  html.js .reveal.is-visible,
+  html.js .reveal.is-reversing,
+  html.js .reveal[data-dir="up"] { opacity: 1; translate: none; transition: none; }
+  html.js .nav { animation: none; }
   html {
     scroll-behavior: auto;
   }

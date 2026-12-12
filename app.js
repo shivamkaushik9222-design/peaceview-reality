@@ -207,3 +207,97 @@ buyForm.addEventListener("submit", async (event) => {
     buyBtn.textContent = "Send buy request";
   }
 });
+
+/* ---------- Reveal animations (same as homepage) ---------- */
+(function () {
+  const revealEls = [];
+  let lastY = window.scrollY;
+  let scrollDir = "down";
+  let revealTicking = false;
+
+  function applyRevealStates() {
+    const vh = window.innerHeight;
+    const toShow = [];
+    const toHide = [];
+    const toReverse = [];
+    const toRestore = [];
+
+    for (let i = 0; i < revealEls.length; i++) {
+      const el = revealEls[i];
+      if (!el.isConnected) continue;
+      const rect = el.getBoundingClientRect();
+      const visible = el.classList.contains("is-visible");
+      const reversing = el.classList.contains("is-reversing");
+
+      if (!visible) {
+        if (rect.top < vh - 40 && rect.bottom > 40) toShow.push(el);
+        continue;
+      }
+      if (rect.bottom < -60 || rect.top > vh + 60) {
+        toHide.push(el);
+      } else if (scrollDir === "up" && !reversing && rect.bottom > vh - 8 && rect.top < vh && rect.top + window.scrollY > vh) {
+        toReverse.push(el);
+      } else if (scrollDir === "down" && reversing && rect.bottom > 40 && rect.top < vh - 40) {
+        toRestore.push(el);
+      }
+    }
+
+    for (let i = 0; i < toHide.length; i++) {
+      toHide[i].classList.remove("is-visible");
+      toHide[i].classList.remove("is-reversing");
+      toHide[i].dataset.dir = scrollDir;
+    }
+    for (let i = 0; i < toRestore.length; i++) {
+      toRestore[i].classList.remove("is-reversing");
+    }
+    for (let i = 0; i < toShow.length; i++) {
+      toShow[i].dataset.dir = scrollDir;
+      void toShow[i].offsetWidth;
+    }
+    for (let i = 0; i < toShow.length; i++) {
+      toShow[i].classList.add("is-visible");
+    }
+    for (let i = 0; i < toReverse.length; i++) {
+      toReverse[i].classList.add("is-reversing");
+    }
+  }
+
+  function handleRevealScroll() {
+    const y = window.scrollY;
+    if (y > lastY + 2) scrollDir = "down";
+    else if (y < lastY - 2) scrollDir = "up";
+    lastY = y;
+    if (revealTicking) return;
+    revealTicking = true;
+    requestAnimationFrame(function () {
+      revealTicking = false;
+      applyRevealStates();
+    });
+  }
+
+  window.addEventListener("scroll", handleRevealScroll, { passive: true });
+  window.addEventListener("resize", function () {
+    requestAnimationFrame(applyRevealStates);
+  });
+
+  function setupReveals(scope) {
+    const root = scope || document;
+    root.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.dataset.revealReady) return;
+      el.dataset.revealReady = "1";
+      if (!el.style.getPropertyValue("--rd")) {
+        const siblings = el.parentElement
+          ? Array.prototype.filter.call(el.parentElement.children, function (c) {
+              return c.classList && c.classList.contains("reveal");
+            })
+          : [];
+        const index = siblings.indexOf(el);
+        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 82 + "ms");
+      }
+      revealEls.push(el);
+    });
+    applyRevealStates();
+  }
+
+  setupReveals(document);
+})();
