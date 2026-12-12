@@ -23,46 +23,68 @@
   let byId = new Map();
   let loggedIn = false;
 
-  /* ---------- Reveal animations (direction aware, reversible) ---------- */
+  /* ---------- Reveal animations (direction aware, scroll-linked fade) ---------- */
   const revealEls = [];
+  const fadeTy = new WeakMap();
   let lastY = window.scrollY;
   let scrollDir = "down";
   let revealTicking = false;
 
+  function clearFade(el) {
+    if (el.classList.contains("is-scroll-fade")) el.classList.remove("is-scroll-fade");
+    if (fadeTy.has(el)) {
+      el.style.opacity = "";
+      el.style.translate = "";
+      fadeTy.delete(el);
+    }
+  }
+
   function applyRevealStates() {
     const vh = window.innerHeight;
+    const reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fadeBand = Math.max(160, Math.min(260, vh * 0.26));
     const toShow = [];
     const toHide = [];
-    const toReverse = [];
-    const toRestore = [];
 
     for (let i = 0; i < revealEls.length; i++) {
       const el = revealEls[i];
       if (!el.isConnected) continue;
       const rect = el.getBoundingClientRect();
+      const ty = fadeTy.get(el) || 0;
       const visible = el.classList.contains("is-visible");
-      const reversing = el.classList.contains("is-reversing");
+      const layoutTop = rect.top - ty;
+      const layoutBottom = rect.bottom - ty;
+      const canExit = layoutTop + window.scrollY > vh;
 
       if (!visible) {
         if (rect.top < vh - 40 && rect.bottom > 40) toShow.push(el);
         continue;
       }
-      if (rect.bottom < -60 || rect.top > vh + 60) {
+      if (layoutBottom < -60 || layoutTop > vh + 60) {
         toHide.push(el);
-      } else if (scrollDir === "up" && !reversing && rect.bottom > vh - 8 && rect.top < vh && rect.top + window.scrollY > vh) {
-        toReverse.push(el);
-      } else if (scrollDir === "down" && reversing && rect.bottom > 40 && rect.top < vh - 40) {
-        toRestore.push(el);
+        continue;
+      }
+
+      const over = layoutBottom - vh;
+      if (scrollDir === "up" && !reduceMotion && canExit && over > 0) {
+        if (!el.classList.contains("is-scroll-fade")) {
+          if (parseFloat(window.getComputedStyle(el).opacity) < 0.98) continue;
+          el.classList.add("is-scroll-fade");
+        }
+        const progress = Math.min(over / fadeBand, 1);
+        el.style.opacity = String(1 - progress);
+        el.style.translate = "0 " + (progress * 24).toFixed(2) + "px";
+        fadeTy.set(el, progress * 24);
+      } else if (el.classList.contains("is-scroll-fade") || fadeTy.has(el)) {
+        clearFade(el);
       }
     }
 
     for (let i = 0; i < toHide.length; i++) {
+      clearFade(toHide[i]);
       toHide[i].classList.remove("is-visible");
-      toHide[i].classList.remove("is-reversing");
       toHide[i].dataset.dir = scrollDir;
-    }
-    for (let i = 0; i < toRestore.length; i++) {
-      toRestore[i].classList.remove("is-reversing");
     }
     for (let i = 0; i < toShow.length; i++) {
       toShow[i].dataset.dir = scrollDir;
@@ -70,9 +92,6 @@
     }
     for (let i = 0; i < toShow.length; i++) {
       toShow[i].classList.add("is-visible");
-    }
-    for (let i = 0; i < toReverse.length; i++) {
-      toReverse[i].classList.add("is-reversing");
     }
   }
 
@@ -106,7 +125,7 @@
             })
           : [];
         const index = siblings.indexOf(el);
-        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 82 + "ms");
+        el.style.setProperty("--rd", Math.min(index < 0 ? 0 : index, 6) * 74 + "ms");
       }
       revealEls.push(el);
     });
